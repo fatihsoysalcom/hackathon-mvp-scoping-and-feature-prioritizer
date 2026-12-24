@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hackathon MVP Scope Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen p-6">
+    <div class="max-w-xl mx-auto bg-slate-800 rounded-xl p-6 shadow-2xl border border-slate-700">
+        <h1 class="text-2xl font-bold mb-2 text-indigo-400">Last Call Hackathon Scope Planner</h1>
+        <p class="text-slate-400 text-sm mb-6">Select features wisely within your 24-48 hour window to ensure a finished MVP.</p>
+
+        <!-- Time Budget -->
+        <div class="mb-6 bg-slate-900 p-4 rounded-lg flex justify-between items-center">
+            <div>
+                <span class="text-xs text-slate-400 block">TOTAL TIME BUDGET</span>
+                <span id="totalTime" class="text-xl font-bold text-emerald-400">24 Hours</span>
+            </div>
+            <div>
+                <span class="text-xs text-slate-400 block">ALLOCATED TIME</span>
+                <span id="allocatedTime" class="text-xl font-bold text-indigo-300">0 Hours</span>
+            </div>
+        </div>
+
+        <!-- Feature List (Simulating MVP Reduction) -->
+        <div class="space-y-3 mb-6" id="featureList">
+            <!-- Injected via JS -->
+        </div>
+
+        <!-- Status Warning -->
+        <div id="statusBox" class="p-3 rounded-lg text-sm text-center font-medium bg-emerald-900/50 text-emerald-300 border border-emerald-700">
+            Ready to ship! Your scope is realistic.
+        </div>
+    </div>
+
+    <script>
+        // Hackathon features with time cost (hours) and core MVP status
+        const features = [
+            { id: 1, name: "User Authentication (OAuth/DB)", hours: 6, mvp: false },
+            { id: 2, name: "Core Value Proposition (The Main Feature)", hours: 10, mvp: true },
+            { id: 3, name: "Basic UI / Tailwind Styling", hours: 4, mvp: true },
+            { id: 4, name: "Advanced Dashboard Analytics", hours: 8, mvp: false },
+            { id: 5, name: "Working Demo Export / CSV", hours: 3, mvp: true },
+            { id: 6, name: "Automated Unit Tests", hours: 5, mvp: false }
+        ];
+
+        const maxHours = 24;
+
+        function render() {
+            const listEl = document.getElementById('featureList');
+            listEl.innerHTML = '';
+            
+            let currentAllocated = 0;
+
+            features.forEach(f => {
+                if (f.mvp) currentAllocated += f.hours;
+
+                const item = document.createElement('div');
+                item.className = `p-3 rounded-lg border flex items-center justify-between cursor-pointer transition-all ${
+                    f.mvp ? 'bg-slate-700/60 border-indigo-500' : 'bg-slate-900/40 border-slate-700 opacity-60'
+                }`;
+                item.onclick = () => toggleFeature(f.id);
+
+                item.innerHTML = `
+                    <div>
+                        <span class="font-medium text-sm block">${f.name}</span>
+                        <span class="text-xs text-slate-400">${f.hours} hours estimate</span>
+                    </div>
+                    <span class="px-2 py-1 text-xs rounded ${
+                        f.mvp ? 'bg-indigo-600 text-white' : 'bg-slate-700 text-slate-400'
+                    }">${f.mvp ? 'MVP (Keep)' : 'Cut (Nice to have)'}</span>
+                `;
+                listEl.appendChild(item);
+            });
+
+            document.getElementById('allocatedTime').innerText = currentAllocated + ' Hours';
+
+            const statusBox = document.getElementById('statusBox');
+            if (currentAllocated > maxHours) {
+                statusBox.className = 'p-3 rounded-lg text-sm text-center font-medium bg-rose-900/50 text-rose-300 border border-rose-700';
+                statusBox.innerText = '⚠️ Scope exceeds 24-hour limit! Cut non-essential features.';
+            } else {
+                statusBox.className = 'p-3 rounded-lg text-sm text-center font-medium bg-emerald-900/50 text-emerald-300 border border-emerald-700';
+                statusBox.innerText = '✅ Scope fits safely within the hackathon timeline!';
+            }
+        }
+
+        function toggleFeature(id) {
+            const feature = features.find(f => f.id === id);
+            feature.mvp = !feature.mvp;
+            render();
+        }
+
+        render();
+    </script>
+</body>
+</html>
